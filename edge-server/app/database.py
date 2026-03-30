@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.orm import DeclarativeBase
 from app.config import settings
+from app.models.base import Base  # noqa: F401 — 모든 모델의 공통 Base
 
 
 # ─── 비동기 엔진 ────────────────────────────────────────────
@@ -20,11 +20,6 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 
-# ─── ORM Base ───────────────────────────────────────────────
-class Base(DeclarativeBase):
-    pass
-
-
 # ─── FastAPI 의존성 주입용 ───────────────────────────────────
 async def get_db() -> AsyncSession:
     async with AsyncSessionLocal() as session:
@@ -38,6 +33,7 @@ async def get_db() -> AsyncSession:
 
 # ─── DB 초기화 (앱 시작 시 호출) ────────────────────────────
 async def init_db() -> None:
+    import app.models  # noqa: F401 — 모든 모델을 Base에 등록
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 

@@ -1,0 +1,91 @@
+.monitor-stream {
+  position: relative;
+  background: var(--bg-stream);
+  overflow: hidden;
+}
+
+.monitor-stream--main {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.monitor-stream--thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.15s;
+}
+.monitor-stream--thumb:hover {
+  border-color: #2563eb;
+}
+
+.monitor-stream__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.monitor-stream__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 10px;
+  color: var(--text-dim);
+}
+.monitor-stream__placeholder-icon {
+  opacity: 0.4;
+  color: aliceblue;
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.monitor-stream__placeholder-icon--spin {
+  animation: spin 1.2s linear infinite;
+  opacity: 0.6;
+}
+.monitor-stream__placeholder-text {
+  font-size: 0.75rem;
+  opacity: 0.4;
+  color:aliceblue;
+}
+
+.monitor-stream__thumb-label {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(0,0,0,0.65);
+  color: var(--text-primary);
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.monitor-stream__fps-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.6);
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.monitor-stream__conn-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.55);
+  color: #fbbf24;
+  font-size: 0.75rem;
+}

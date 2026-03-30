@@ -1,5 +1,14 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(for f:*)",
+      "Bash(do echo:*)",
+      "Read(//home/lineworld/lineworld-cctv/**)",
+      "Bash(done)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm list:*)"
+    ],
     "additionalDirectories": [
       "/home/lineworld/.claude/projects/-home-lineworld-lineworld-cctv"
     ]

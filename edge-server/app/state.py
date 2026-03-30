@@ -42,6 +42,17 @@ class SystemState:
         from app.config import settings
 
         async with self._ws_lock:
+            # 죽은 연결 먼저 정리 (새로고침 시 이전 ws가 남아있는 문제 방지)
+            for cid in list(self.ws_connections.keys()):
+                dead = set()
+                for existing_ws in self.ws_connections[cid]:
+                    try:
+                        if existing_ws.client_state.value >= 2:  # DISCONNECTED
+                            dead.add(existing_ws)
+                    except Exception:
+                        dead.add(existing_ws)
+                self.ws_connections[cid] -= dead
+
             total = sum(len(s) for s in self.ws_connections.values())
             if total >= settings.MAX_WS_CONNECTIONS:
                 return False

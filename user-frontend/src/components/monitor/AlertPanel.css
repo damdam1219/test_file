@@ -1,0 +1,21 @@
+.monitor-alert {
+  padding: 0 16px;
+  flex: 1;
+}
+.monitor-alert__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 6px;
+}
+.monitor-alert__title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+.monitor-alert__empty {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 12px 0;
+}

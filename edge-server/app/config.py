@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     # ─── 앱 기본 ───────────────────────────────────────────
     APP_NAME: str = "Smart Safety Monitor - Edge Server"
     APP_VERSION: str = "0.1.0"
-    EDGE_PORT: int = 7000
+    EDGE_PORT: int = 7001
     DEBUG: bool = False
 
     # ─── 카메라 (테스트용 하드코딩 - 추후 DB 입력으로 변경) ──
@@ -14,12 +14,15 @@ class Settings(BaseSettings):
     TEST_CAMERA_IP: str = "192.168.1.65"
     TEST_CAMERA_USER: str = "admin"
     TEST_CAMERA_PASSWORD: str = "Line2026@"
-    TEST_CAMERA_RTSP_URL: str = (
-        "rtsp://admin:Line2026@@192.168.1.65:554/Streaming/Channels/101"
-    )
+
+    @property
+    def TEST_CAMERA_RTSP_URL(self) -> str:
+        from urllib.parse import quote
+        password = quote(self.TEST_CAMERA_PASSWORD, safe="")
+        return f"rtsp://{self.TEST_CAMERA_USER}:{password}@{self.TEST_CAMERA_IP}:554/Streaming/Channels/101"
 
     # ─── WebSocket ─────────────────────────────────────────
-    MAX_WS_CONNECTIONS: int = 4  # 전체 합산 기준
+    MAX_WS_CONNECTIONS: int = 10  # 전체 합산 기준
 
     # ─── PostgreSQL ────────────────────────────────────────
     POSTGRES_HOST: str = "localhost"
@@ -61,11 +64,15 @@ class Settings(BaseSettings):
 
     # ─── AI 모델 ────────────────────────────────────────────
     YOLO_MODEL_PATH: str = "weights/yolov8n-pose.pt"
-    YOLO_CONFIDENCE: float = 0.5
+    YOLO_CONFIDENCE: float = 0.7
     YOLO_DEVICE: str = "cpu"
 
     # ─── 프레임 스트리밍 ────────────────────────────────────
     STREAM_JPEG_QUALITY: int = 75
+    STREAM_FPS: int = 30        # 목표 스트림 프레임 속도
+    YOLO_INTERVAL: int = 3      # N프레임마다 YOLO 1회 실행 (30fps 기준 실제 추론 10fps)
+    STREAM_WIDTH: int = 640     # 송출 해상도 너비
+    STREAM_HEIGHT: int = 360    # 송출 해상도 높이
 
     class Config:
         env_file = ".env"

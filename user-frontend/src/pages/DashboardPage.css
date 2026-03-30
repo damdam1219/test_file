@@ -1,0 +1,10 @@
+.dashboard-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100vh - 56px);
+  color: #4b5563;
+}
+.dashboard-page__placeholder {
+  font-size: 1rem;
+}

@@ -1,0 +1,22 @@
+.monitor-worker {
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px 12px;
+  margin-bottom: 4px;
+}
+.monitor-worker__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 6px;
+}
+.monitor-worker__title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+.monitor-worker__empty {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 12px 0;
+}
