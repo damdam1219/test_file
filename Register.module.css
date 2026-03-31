@@ -1,0 +1,606 @@
+/**
+ * Register Page CSS Module
+ * Reusing most styles from Login
+ */
+
+.pageContainer {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #0D0D0D;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background-color: #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 100;
+  border-bottom: 1px solid #333333;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+}
+
+.headerTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 1px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.headerSubtitle {
+  font-size: 12px;
+  color: #B0B0B0;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.dateTime {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 20px;
+  background-color: #1A1A1A;
+  border: 1px solid #333333;
+  border-radius: 8px;
+}
+
+.dateText {
+  font-size: 16px;
+  color: #B0B0B0;
+  font-weight: 500;
+}
+
+.dateTimeDivider {
+  width: 1px;
+  height: 22px;
+  background-color: #333333;
+}
+
+.timeText {
+  font-size: 24px;
+  font-weight: 700;
+  color: #F0E0EA;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+}
+
+.mainContent {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  margin-top: 70px;
+}
+
+.registerBox {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 4px 0;
+  text-align: center;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #B0B0B0;
+  margin: 0 0 48px 0;
+  text-align: center;
+}
+
+.registerForm {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.helperText {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #8CABD4;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.input::placeholder {
+  color: #666666;
+}
+
+/* 비밀번호 입력 필드 래퍼 */
+.passwordInputWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.passwordInputWrapper .input {
+  padding-right: 48px;
+}
+
+/* 비밀번호 표시/숨김 버튼 */
+.passwordToggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #B0B0B0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+}
+
+.passwordToggle:hover {
+  color: #FFFFFF;
+}
+
+.passwordToggle:active {
+  color: #8CABD4;
+}
+
+.passwordHint {
+  margin-top: 4px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+  font-size: 12px;
+  color: #B0B0B0;
+  line-height: 1.5;
+}
+
+.passwordHint ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.passwordHint li {
+  margin: 2px 0;
+}
+
+.registerButton {
+  width: 100%;
+  padding: 16px;
+  background: #8CABD4;
+  color: #0D0D0D;
+  border: none;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 16px;
+}
+
+.registerButton:hover:not(:disabled) {
+  background: #7A9BC4;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(140, 171, 212, 0.3);
+}
+
+.registerButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loginSection {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 16px;
+  color: #B0B0B0;
+}
+
+.loginLink {
+  color: #8CABD4;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+.loginLink:hover {
+  text-decoration: underline;
+}
+
+.errorMessage {
+  padding: 12px;
+  background: rgba(217, 107, 120, 0.1);
+  border: 1px solid #D96B78;
+  color: #D96B78;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.successMessage {
+  padding: 12px;
+  background: rgba(107, 217, 120, 0.1);
+  border: 1px solid #6bd978;
+  color: #6bd978;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* 비밀번호 입력 필드 래퍼 */
+.passwordInputWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInputWrapper .input {
+  flex: 1;
+  padding: 12px 48px 12px 16px;
+}
+
+/* 비밀번호 표시/숨김 버튼 */
+.passwordToggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #B0B0B0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+}
+
+.passwordToggle:hover {
+  color: #FFFFFF;
+}
+
+.passwordToggle:active {
+  color: #8CABD4;
+}
+
+.footer {
+  padding: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: #666666;
+}
+
+/* ID 입력 + 중복확인 버튼 */
+.usernameWrapper {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.usernameInput {
+  flex: 1;
+}
+
+.checkBtn {
+  flex-shrink: 0;
+  padding: 0 16px;
+  background: rgba(140, 171, 212, 0.15);
+  border: 2px solid #8CABD4;
+  border-radius: 8px;
+  color: #8CABD4;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.checkBtn:hover:not(:disabled) {
+  background: rgba(140, 171, 212, 0.3);
+}
+
+.checkBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ID 상태 메시지 */
+.usernameAvailable {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #6bd978;
+  margin-top: 4px;
+}
+
+.usernameTaken {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #D96B78;
+  margin-top: 4px;
+}
+
+/* 비밀번호 확인 입력 상태 */
+.inputError {
+  border-color: #D96B78 !important;
+}
+
+.inputSuccess {
+  border-color: #6bd978 !important;
+}
+
+/* 스피너 */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+/* ── 공장 선택 드롭다운 UI ── */
+
+.factoryDropdownWrap {
+  position: relative;
+  width: 100%;
+}
+
+.factoryTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: #ccc;
+  font-size: 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.factoryTrigger:hover {
+  border-color: #8CABD4;
+}
+
+.factoryTriggerLabel {
+  flex: 1;
+  font-size: 16px;
+  color: #666666;
+  text-align: left;
+}
+
+.factoryChevron {
+  font-size: 14px;
+  color: #666;
+  transition: transform 0.2s;
+  display: inline-block;
+}
+
+.factoryChevronOpen {
+  transform: rotate(180deg);
+  color: #8CABD4;
+}
+
+.factoryDropdownPanel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #1A1A1A;
+  border: 1.5px solid #333;
+  border-radius: 8px;
+  padding: 8px;
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+/* ── 공장 선택 카드 UI ── */
+
+.factoryLoading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #888;
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+.factoryEmpty {
+  color: #666;
+  font-size: 13px;
+  padding: 10px 0;
+  line-height: 1.5;
+}
+
+.factorySearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.factorySearchIcon {
+  position: absolute;
+  left: 12px;
+  color: #666;
+  pointer-events: none;
+}
+
+.factorySearchInput {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  background: rgba(255,255,255,0.05);
+  border: 1.5px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.factorySearchInput:focus {
+  outline: none;
+  border-color: #8CABD4;
+}
+
+.factorySearchInput::placeholder {
+  color: #555;
+}
+
+.factoryCardList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.factoryCardList::-webkit-scrollbar {
+  width: 4px;
+}
+.factoryCardList::-webkit-scrollbar-track { background: transparent; }
+.factoryCardList::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+.factoryCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: #ccc;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.factoryCard:hover {
+  border-color: #8CABD4;
+  background: rgba(140,171,212,0.07);
+  color: #fff;
+}
+
+.factoryCardSelected {
+  border-color: #8CABD4;
+  background: rgba(140,171,212,0.12);
+  color: #fff;
+}
+
+.factoryCardIcon {
+  color: #8CABD4;
+  flex-shrink: 0;
+}
+
+.factoryCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.factoryCardName {
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.factoryCardLoc {
+  font-size: 12px;
+  color: #888;
+}
+
+.factoryCardCheck {
+  color: #8CABD4;
+  flex-shrink: 0;
+}
+
+.factoryClearBtn {
+  margin-top: 6px;
+  padding: 4px 12px;
+  background: transparent;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #888;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.factoryClearBtn:hover {
+  border-color: #D96B78;
+  color: #D96B78;
+}

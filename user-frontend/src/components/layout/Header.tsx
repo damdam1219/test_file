@@ -3,7 +3,12 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Video, BarChart2, User, LogOut, Cpu, Download, Users } from "lucide-react";
 import "./Header.css";
 
-export default function Header() {
+interface Props {
+  onLogout?: () => void;
+  variant?: "app" | "auth"; // app: 로그인 후, auth: 로그인 전
+}
+
+export default function Header({ onLogout, variant = "app" }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const [time, setTime] = useState(new Date());
@@ -25,55 +30,59 @@ export default function Header() {
       <div className="header__logo" onClick={() => navigate("/monitor")}>
         <img src="/logo.png" alt="logo" className="header__logo-img" />
         <div className="header__logo-text">
-          <span className="header__logo-title">Safety Line CCTV System</span>
+          <span className="header__logo-title">AI INDUSTRIAL SAFETY SYSTEM</span>
           <span className="header__logo-sub">Smart Factory Real-time Monitoring</span>
         </div>
       </div>
 
-      <nav className="header__nav">
-        <button
-          className={`header__nav-btn ${location.pathname.startsWith("/monitor") ? "header__nav-btn--active" : ""}`}
-          onClick={() => navigate("/monitor")}
-        >
-          <Video size={14} /> 모니터링
-        </button>
-        <button
-          className={`header__nav-btn ${location.pathname.startsWith("/dashboard") ? "header__nav-btn--active" : ""}`}
-          onClick={() => navigate("/dashboard")}
-        >
-          <BarChart2 size={14} /> 분석
-        </button>
-      </nav>
+      {variant === "app" && (
+        <nav className="header__nav">
+          <button
+            className={`header__nav-btn ${location.pathname.startsWith("/monitor") ? "header__nav-btn--active" : ""}`}
+            onClick={() => navigate("/monitor")}
+          >
+            <Video size={14} /> 모니터링
+          </button>
+          <button
+            className={`header__nav-btn ${location.pathname.startsWith("/dashboard") ? "header__nav-btn--active" : ""}`}
+            onClick={() => navigate("/dashboard")}
+          >
+            <BarChart2 size={14} /> 분석
+          </button>
+        </nav>
+      )}
 
-      <div className="header__right">
-        <div className="header__clock">
-          <span className="header__clock-date">{formatDate(time)}</span>
-          <span className="header__clock-time">{formatTime(time)}</span>
+      {variant === "app" && (
+        <div className="header__right">
+          <div className="header__clock">
+            <span className="header__clock-date">{formatDate(time)}</span>
+            <span className="header__clock-time">{formatTime(time)}</span>
+          </div>
+
+          <div className="header__user" onClick={() => setDropdownOpen(v => !v)}>
+            <User size={15} />
+            <span className="header__user-name">사용자</span>
+
+            {dropdownOpen && (
+              <div className="header__dropdown">
+                <button className="header__dropdown-item" onClick={() => navigate("/settings/device")}>
+                  <Cpu size={14} /> 장치 설정
+                </button>
+                <button className="header__dropdown-item" onClick={() => navigate("/settings/update")}>
+                  <Download size={14} /> 소프트웨어 업데이트
+                </button>
+                <button className="header__dropdown-item" onClick={() => navigate("/settings/user")}>
+                  <Users size={14} /> 사용자 설정
+                </button>
+                <hr className="header__dropdown-divider" />
+                <button className="header__dropdown-item header__dropdown-item--logout" onClick={onLogout}>
+                  <LogOut size={14} /> 로그아웃
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-
-        <div className="header__user" onClick={() => setDropdownOpen(v => !v)}>
-          <User size={15} />
-          <span className="header__user-name">사용자</span>
-
-          {dropdownOpen && (
-            <div className="header__dropdown">
-              <button className="header__dropdown-item" onClick={() => navigate("/settings/device")}>
-                <Cpu size={14} /> 장치 설정
-              </button>
-              <button className="header__dropdown-item" onClick={() => navigate("/settings/update")}>
-                <Download size={14} /> 소프트웨어 업데이트
-              </button>
-              <button className="header__dropdown-item" onClick={() => navigate("/settings/user")}>
-                <Users size={14} /> 사용자 설정
-              </button>
-              <hr className="header__dropdown-divider" />
-              <button className="header__dropdown-item header__dropdown-item--logout">
-                <LogOut size={14} /> 로그아웃
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      )}
     </header>
   );
 }

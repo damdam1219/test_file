@@ -77,54 +77,17 @@ class YoloDetector:
         """감지 결과 + REBA 결과를 프레임 위에 시각화해서 반환"""
         out = frame.copy()
 
+        color_map = {
+            "LOW":       (0, 255, 0),    # 초록
+            "MEDIUM":    (0, 200, 255),  # 하늘
+            "HIGH":      (0, 100, 255),  # 주황
+            "VERY_HIGH": (0, 0, 255),    # 빨강
+        }
+
         for det in detections:
-            x, y, w, h = det["bbox"]
-            track_id   = det["track_id"]
-            kps        = det["keypoints"]
-            conf       = det.get("confidence", 0.0)
-            reba       = det.get("reba")       # RebaResult or None
+            kps = det["keypoints"]
 
-            # REBA 위험 등급에 따라 박스 색상 변경
-            if reba is not None:
-                color_map = {
-                    "LOW":       (0, 255, 0),     # 초록
-                    "MEDIUM":    (0, 200, 255),   # 하늘
-                    "HIGH":      (0, 100, 255),   # 주황
-                    "VERY_HIGH": (0, 0, 255),     # 빨강
-                }
-                box_color = color_map.get(reba.risk_level, (0, 200, 255))
-            else:
-                box_color = (180, 180, 180)       # 회색 — REBA 계산 불가
-
-            # 바운딩 박스
-            cv2.rectangle(out, (x, y), (x + w, y + h), box_color, 2)
-
-            # 상단 라벨: ID + 신뢰도
-            label = f"ID:{track_id}  {int(conf * 100)}%"
-            cv2.putText(out, label, (x, y - 8),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, _TEXT_COLOR, 2)
-
-            # REBA 점수 + 등급 표시
-            if reba is not None:
-                reba_label = f"REBA:{reba.score} {reba.risk_level}"
-                cv2.putText(out, reba_label, (x + 4, y + 18),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, box_color, 2)
-
-                # 관절 각도 (박스 안 하단)
-                angle_label = (
-                    f"N:{reba.joint_angles['neck']}  "
-                    f"T:{reba.joint_angles['trunk']}  "
-                    f"UA:{reba.joint_angles['upper_arm']}"
-                )
-                cv2.putText(out, angle_label, (x + 4, y + 36),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
-
-            # 좌표
-            coord_label = f"x:{x} y:{y} w:{w} h:{h}"
-            cv2.putText(out, coord_label, (x + 4, y + h - 6),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1)
-
-            # 스켈레톤 라인
+            # 스켈레톤 라인만 그림 (bbox/텍스트는 프론트 오버레이가 담당)
             for a, b in _SKELETON:
                 if a >= len(kps) or b >= len(kps):
                     continue
@@ -138,7 +101,7 @@ class YoloDetector:
             for kx, ky, kc in kps:
                 if kc < 0.3:
                     continue
-                cv2.circle(out, (int(kx), int(ky)), 4, _KP_COLOR, -1)
+                cv2.circle(out, (int(kx), int(ky)), 3, _KP_COLOR, -1)
 
         return out
 

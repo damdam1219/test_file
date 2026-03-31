@@ -1,4 +1,4 @@
-import { Video, Shield, Wifi, WifiOff, LayoutGrid, Users } from "lucide-react";
+import { Video, Shield, Wifi, WifiOff, LayoutGrid, Users, Move } from "lucide-react";
 import "./CameraBar.css";
 
 interface Props {

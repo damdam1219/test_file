@@ -1,25 +1,67 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useWebSocket } from "../hooks/useWebSocket";
+import { Move, X } from "lucide-react";
 import CameraBar from "../components/monitor/CameraBar";
 import StreamView from "../components/monitor/StreamView";
 import StatBar from "../components/monitor/StatBar";
 import WorkerPanel from "../components/monitor/WorkerPanel";
 import AlertPanel from "../components/monitor/AlertPanel";
 import ActionButtons from "../components/monitor/ActionButtons";
+import PTZModal from "../components/monitor/PTZModal";
 import { TEST_CAMERAS } from "../api";
 import "./MonitorPage.css";
 
 const CAMERAS = TEST_CAMERAS;
 type GridMode = "single" | "quad";
 
+export interface AlertItem {
+  id: string;
+  track_id: number;
+  level: "warning" | "danger";
+  type: "fatigue" | "repetition" | "reba";
+  message: string;
+  timestamp: number;
+}
+
+
 export default function MonitorPage() {
-  const [gridMode,    setGridMode]    = useState<GridMode>("single");
-  const [selectedCam, setSelectedCam] = useState(CAMERAS[0].id);
-  const [detectionOn, setDetectionOn] = useState(true);
+  const [gridMode,          setGridMode]          = useState<GridMode>("single");
+  const [selectedCam,       setSelectedCam]       = useState(CAMERAS[0].id);
+  const [detectionOn,       setDetectionOn]       = useState(true);
+  const [alerts,            setAlerts]            = useState<AlertItem[]>([]);
+  const [selectedWorkerId,  setSelectedWorkerId]  = useState<number | null>(null);
+  const [ptzOpen,           setPtzOpen]           = useState(false);
 
   const selectedCamera = CAMERAS.find(c => c.id === selectedCam) ?? CAMERAS[0];
-  const { personCount, connected } = useWebSocket(selectedCam, selectedCamera.active);
+  const { frame, fps, personCount, connected, connecting, workers, fatigueMap, repetitionMap, backendAlerts } =
+    useWebSocket(selectedCam, selectedCamera.active);
   const otherCameras = CAMERAS.filter(c => c.id !== selectedCam);
+
+  const avgFatigue = (() => {
+    const values = Object.values(fatigueMap).map(w => w.overall_fatigue);
+    if (values.length === 0) return 0;
+    return parseFloat((values.reduce((s, v) => s + v, 0) / values.length).toFixed(1));
+  })();
+
+  // 백엔드 알림 수신 (모든 알림 로직은 백엔드에서 관리)
+  useEffect(() => {
+    if (backendAlerts.length > 0) {
+      const newAlerts: AlertItem[] = backendAlerts.map(alert => ({
+        id: `${Date.now()}-${Math.random()}`,
+        track_id: alert.track_id,
+        level: alert.level,
+        type: alert.type,
+        message: alert.message,
+        timestamp: typeof alert.timestamp === 'string' 
+          ? new Date(alert.timestamp).getTime() 
+          : alert.timestamp instanceof Date 
+          ? alert.timestamp.getTime() 
+          : Date.now(),
+      }));
+
+      setAlerts(prev => [...newAlerts, ...prev].slice(0, 100));
+    }
+  }, [backendAlerts]);
 
   return (
     <div className="monitor-page">
@@ -46,7 +88,32 @@ export default function MonitorPage() {
                   cameraName={selectedCamera.name}
                   active={selectedCamera.active}
                   mode="main"
+                  frame={frame}
+                  fps={fps}
+                  connected={connected}
+                  connecting={connecting}
+                  workers={workers}
+                  fatigueMap={fatigueMap}
+                  selectedWorkerId={selectedWorkerId}
+                  onWorkerClick={(id: number) => setSelectedWorkerId(id === -1 ? null : id)}
+                  detectionOn={detectionOn}
                 />
+                
+                <button 
+                  className={`ptz-floating-btn ${ptzOpen ? "ptz-floating-btn--open" : ""}`}
+                  onClick={() => setPtzOpen(!ptzOpen)}
+                  title={ptzOpen ? "PTZ 제어 닫기" : "PTZ 제어 열기"}
+                >
+                  {ptzOpen ? <X size={22} /> : <Move size={22} />}
+                </button>
+
+                {ptzOpen && (
+                  <PTZModal
+                    cameraId={selectedCam}
+                    cameraName={selectedCamera.name}
+                    onClose={() => setPtzOpen(false)}
+                  />
+                )}
               </div>
               {otherCameras.length > 0 && (
                 <div className="monitor-page__thumbs">
@@ -89,9 +156,18 @@ export default function MonitorPage() {
         </div>
 
         <aside className="monitor-page__sidebar">
-          <StatBar totalWorkers={personCount} riskZoneCount={0} avgReba={0} />
-          <WorkerPanel personCount={personCount} />
-          <AlertPanel />
+          <StatBar totalWorkers={personCount} riskZoneCount={0} avgFatigue={avgFatigue} />
+          <WorkerPanel
+            workers={workers}
+            fatigueMap={fatigueMap}
+            repetitionMap={repetitionMap}
+            selectedWorkerId={selectedWorkerId}
+            onWorkerSelect={setSelectedWorkerId}
+          />
+          <AlertPanel
+            alerts={alerts}
+            onDismiss={(id) => setAlerts(prev => prev.filter(a => a.id !== id))}
+          />
           <ActionButtons />
         </aside>
       </div>

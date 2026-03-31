@@ -1,22 +1,257 @@
 .monitor-worker {
-  border-bottom: 1px solid var(--border);
-  padding: 0 16px 12px;
-  margin-bottom: 4px;
+  padding: 0 16px 8px;
+  border-bottom: 1px solid #333;
+  flex: 3;
+  min-height: 0;
+  overflow-y: auto;
 }
+
+.monitor-worker::-webkit-scrollbar { width: 4px; }
+.monitor-worker::-webkit-scrollbar-track { background: transparent; }
+.monitor-worker::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+.monitor-worker::-webkit-scrollbar-thumb:hover { background: #555; }
+
 .monitor-worker__header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 0 6px;
+  gap: 8px;
+  padding: 12px 0 8px;
+  position: sticky;
+  top: 0;
+  background: var(--bg-surface);
+  z-index: 1;
 }
+
+.monitor-worker__icon { color: #B0B0B0; }
+
 .monitor-worker__title {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.monitor-worker__body { display: flex; flex-direction: column; }
+
+.monitor-worker__empty {
+  font-size: 0.75rem;
+  color: #666;
+  text-align: center;
+  padding: 16px 0;
+}
+
+.monitor-worker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.monitor-worker__item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- worker-row --- */
+
+.worker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  color: var(--text-primary);
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.worker-row:hover { background: #242424; }
+
+.worker-row--active {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+/* 원형 ID 배지 */
+.worker-id-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.worker-id-badge--high   { background: rgba(255,71,87,0.18)  !important; color: #FF4757 !important; }
+.worker-id-badge--medium { background: rgba(255,165,2,0.18)  !important; color: #FFA502 !important; }
+.worker-id-badge--low    { background: rgba(46,213,115,0.18) !important; color: #2ED573 !important; }
+
+/* 이름+메타 */
+.worker-row__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.worker-row__name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.worker-row__meta {
+  font-size: 0.7rem;
+  color: #B0B0B0;
+}
+
+.worker-row__risk-label { color: #B0B0B0; }
+
+/* 우측 피로도 */
+.worker-row__fatigue-col {
+  width: 44px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.worker-row__fatigue-pct {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.worker-row__fatigue-bar-bg {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.worker-row__fatigue-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+
+.worker-row__chevron {
+  display: flex;
+  align-items: center;
+  color: #666;
+  flex-shrink: 0;
+}
+
+/* --- 상세 카드 --- */
+
+.worker-detail {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  border-radius: 0 6px 6px 6px;
+  padding: 7px 10px 6px;
+  margin-bottom: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: slideInDetail 0.13s ease-out;
+}
+
+@keyframes slideInDetail {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.worker-detail__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.worker-detail__label {
+  font-size: 0.7rem;
+  color: #B0B0B0;
+}
+
+.worker-detail__value {
+  font-size: 0.72rem;
   font-weight: 600;
   color: #e5e7eb;
 }
-.monitor-worker__empty {
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  text-align: center;
-  padding: 12px 0;
+
+.worker-detail__section-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  color: #B0B0B0;
+  margin: 2px 0 2px;
+}
+
+/* --- 피로도 바 --- */
+
+.worker-detail__body-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fatigue-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fatigue-bar__label {
+  font-size: 0.63rem;
+  color: #B0B0B0;
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.fatigue-bar__track {
+  flex: 1;
+  height: 5px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fatigue-bar__fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.fatigue-bar__pct {
+  font-size: 0.6rem;
+  width: 28px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* --- 반복동작 --- */
+
+.worker-detail__repetition {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+.worker-detail__repetition-type {
+  font-weight: 400;
 }

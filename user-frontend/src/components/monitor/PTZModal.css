@@ -1,0 +1,248 @@
+/* ════════════════════════════════════════
+   PTZ 제어 모달
+════════════════════════════════════════ */
+
+.ptz-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 24px;
+  padding-bottom: 86px; /* space for the floating button */
+  z-index: 100;
+  border-radius: inherit;
+  animation: ptzOverlayIn 0.18s ease-out;
+}
+
+@keyframes ptzOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.ptz-modal {
+  background: rgba(18, 18, 18, 0.92);
+  border: 1px solid #333;
+  border-radius: 12px;
+  width: 240px;
+  overflow: hidden;
+  pointer-events: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: ptzModalIn 0.2s ease-out;
+}
+
+@keyframes ptzModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 본문 */
+.ptz-modal__body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 푸터 */
+.ptz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.ptz-modal__controls {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* 섹션 */
+.ptz-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ptz-section__title {
+  font-size: 0.68rem;
+  color: #888;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 방향 그리드 */
+.ptz-direction-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 36px);
+  grid-template-rows: repeat(3, 36px);
+  gap: 3px;
+  margin: 0 auto;
+}
+
+.ptz-dir-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2A2A2A;
+  border: 1px solid #383838;
+  border-radius: 6px;
+  color: #ccc;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, transform 0.1s;
+  user-select: none;
+}
+
+.ptz-dir-btn:hover {
+  background: #8CABD4;
+  border-color: #8CABD4;
+  color: #0d0d0d;
+}
+
+.ptz-dir-btn:active,
+.ptz-dir-btn--active {
+  background: #8CABD4;
+  border-color: #8CABD4;
+  color: #0d0d0d;
+  transform: scale(0.93);
+}
+
+/* 홈 버튼 */
+.ptz-home-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1A1A1A;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #aaa;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.ptz-home-btn:hover {
+  background: #8CABD4;
+  border-color: #8CABD4;
+  color: #0d0d0d;
+}
+
+/* 줌 */
+.ptz-zoom-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ptz-zoom-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2A2A2A;
+  border: 1px solid #383838;
+  border-radius: 6px;
+  color: #ccc;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, transform 0.1s;
+}
+
+.ptz-zoom-btn:hover {
+  background: #8CABD4;
+  border-color: #8CABD4;
+  color: #0d0d0d;
+}
+
+.ptz-zoom-btn:active {
+  transform: scale(0.93);
+}
+
+.ptz-zoom-label {
+  font-size: 0.62rem;
+  color: #666;
+  letter-spacing: 0.08em;
+}
+
+/* 프리셋 */
+.ptz-preset-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.ptz-preset-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #242424;
+  border: 1px solid #383838;
+  border-radius: 6px;
+  color: #ccc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.ptz-preset-btn:hover {
+  background: #8CABD4;
+  border-color: #8CABD4;
+  color: #0d0d0d;
+}
+
+/* 속도 슬라이더 */
+.ptz-speed-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ptz-speed-label {
+  font-size: 0.72rem;
+  color: #888;
+  min-width: 34px;
+  text-align: right;
+}
+
+.ptz-speed-slider {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #333;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.ptz-speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: #8CABD4;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ptz-speed-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: #8CABD4;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+}
+
+/* 단축키 힌트 */
+.ptz-hint {
+  font-size: 0.62rem;
+  color: #555;
+  text-align: center;
+}

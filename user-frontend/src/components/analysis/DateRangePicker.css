@@ -1,0 +1,193 @@
+/* ── 트리거 버튼 ────────────────────────────────────────────── */
+.drp {
+  position: relative;
+}
+
+.drp__trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  color: #ccc;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  white-space: nowrap;
+}
+
+.drp__trigger:hover { border-color: #8CABD4; }
+
+.drp__trigger-sep {
+  color: #555;
+}
+
+/* ── 드롭다운 ───────────────────────────────────────────────── */
+.drp__dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 500;
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 14px;
+  width: 280px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ── 달력 헤더 ──────────────────────────────────────────────── */
+.drp__cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.drp__cal-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.drp__step-hint {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: #8CABD4;
+}
+
+.drp__cal-nav {
+  display: flex;
+  gap: 2px;
+}
+
+.drp__cal-nav button {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s, background 0.15s;
+}
+
+.drp__cal-nav button:hover { color: #fff; background: #2a2a2a; }
+
+/* ── 요일 헤더 ──────────────────────────────────────────────── */
+.drp__week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+}
+
+.drp__week-day {
+  text-align: center;
+  font-size: 0.7rem;
+  color: #666;
+  padding: 4px 0;
+}
+
+.drp__week-day--sun { color: #D96B78; }
+.drp__week-day--sat { color: #8CABD4; }
+
+/* ── 날짜 그리드 ────────────────────────────────────────────── */
+.drp__day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px 0;
+}
+
+.drp__day {
+  position: relative;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #ccc;
+  padding: 6px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.1s, color 0.1s;
+  z-index: 1;
+}
+
+.drp__day:hover {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+.drp__day--other {
+  color: #3a3a3a;
+  cursor: default;
+  pointer-events: none;
+}
+
+.drp__day--sun { color: #c4737d; }
+.drp__day--sat { color: #7a9ec4; }
+
+/* 시작/종료일 */
+.drp__day--start,
+.drp__day--end {
+  background: #8CABD4;
+  color: #fff !important;
+  border-radius: 50%;
+  font-weight: 700;
+  z-index: 2;
+}
+
+/* 범위 내 날짜 */
+.drp__day--in-range {
+  background: rgba(140, 171, 212, 0.15);
+  color: #c8d8ec;
+  border-radius: 0;
+}
+
+/* 시작일이면서 범위가 있을 때 오른쪽만 배경 연장 */
+.drp__day--start.drp__day--in-range {
+  border-radius: 50% 0 0 50%;
+}
+
+.drp__day--end.drp__day--in-range {
+  border-radius: 0 50% 50% 0;
+}
+
+/* 시작=종료(같은 날) */
+.drp__day--start.drp__day--end {
+  border-radius: 50%;
+}
+
+/* ── 푸터 ───────────────────────────────────────────────────── */
+.drp__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2a2a2a;
+}
+
+.drp__footer-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  font-size: 0.78rem;
+  color: #888;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.drp__footer-btn:hover { color: #ccc; background: #2a2a2a; }
+
+.drp__footer-btn--today {
+  color: #8CABD4;
+}
+
+.drp__footer-btn--today:hover { color: #a8c4e0; background: rgba(140, 171, 212, 0.1); }

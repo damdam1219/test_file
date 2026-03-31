@@ -22,7 +22,6 @@ class Alert(Base):
 
     # ─── 관계 ────────────────────────────────────────────────
     camera           = relationship("Camera", back_populates="alerts")
-    reba_alert       = relationship("RebaAlert",       back_populates="alert", uselist=False, cascade="all, delete-orphan")
     fatigue_alert    = relationship("FatigueAlert",    back_populates="alert", uselist=False, cascade="all, delete-orphan")
     repetition_alert = relationship("RepetitionAlert", back_populates="alert", uselist=False, cascade="all, delete-orphan")
     danger_alert     = relationship("DangerAlert",     back_populates="alert", uselist=False, cascade="all, delete-orphan")
@@ -34,50 +33,38 @@ class Alert(Base):
     )
 
 
-class RebaAlert(Base):
-    """REBA 위험자세 경고 세부"""
-    __tablename__ = "reba_alerts"
-
-    id:               Mapped[int]   = mapped_column(Integer, primary_key=True, autoincrement=True)
-    alert_id:         Mapped[int]   = mapped_column(Integer, ForeignKey("alerts.id", ondelete="CASCADE"), nullable=False)
-    reba_result_id:   Mapped[int]   = mapped_column(Integer, ForeignKey("reba_results.id"), nullable=False)
-    posture_class:    Mapped[str | None] = mapped_column(String(50), nullable=True)
-    stgcn_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
-
-    alert       = relationship("Alert",      back_populates="reba_alert")
-    reba_result = relationship("RebaResult", back_populates="reba_alert")
-
-
 class FatigueAlert(Base):
-    """피로도 누적 경고 세부"""
+    """
+    피로도 알림 세부 — 알림 발생 시점 스냅샷.
+    TTL: alerts 테이블 CASCADE 삭제 (30일)
+    """
     __tablename__ = "fatigue_alerts"
 
     id:                Mapped[int]   = mapped_column(Integer, primary_key=True, autoincrement=True)
     alert_id:          Mapped[int]   = mapped_column(Integer, ForeignKey("alerts.id", ondelete="CASCADE"), nullable=False)
-    fatigue_score:     Mapped[float] = mapped_column(Float, nullable=False)
-    fatigue_pct:       Mapped[float] = mapped_column(Float, nullable=False)
-    accumulated_min:   Mapped[float] = mapped_column(Float, nullable=False)
-    avg_reba:          Mapped[float] = mapped_column(Float, nullable=False)
-    peak_reba:         Mapped[int]   = mapped_column(Integer, nullable=False)
-    primary_body_part: Mapped[str | None] = mapped_column(String(50), nullable=True)
-    posture_class:     Mapped[str | None] = mapped_column(String(50), nullable=True)
+    fatigue_pct:       Mapped[float] = mapped_column(Float, nullable=False)   # 알림 발생 시점 피로도 %
+    accumulated_min:   Mapped[float] = mapped_column(Float, nullable=False)   # 위험자세 누적시간(분)
+    avg_reba:          Mapped[float] = mapped_column(Float, nullable=False)   # 당시 REBA 평균
+    peak_reba:         Mapped[int]   = mapped_column(Integer, nullable=False) # 당시 REBA 최고값
+    primary_body_part: Mapped[str | None] = mapped_column(String(50), nullable=True)  # 주 위험 부위
 
     alert = relationship("Alert", back_populates="fatigue_alert")
 
 
 class RepetitionAlert(Base):
-    """반복행동 경고 세부"""
+    """
+    반복동작 알림 세부 — 알림 발생 시점 스냅샷.
+    TTL: alerts 테이블 CASCADE 삭제 (30일)
+    """
     __tablename__ = "repetition_alerts"
 
     id:               Mapped[int]   = mapped_column(Integer, primary_key=True, autoincrement=True)
     alert_id:         Mapped[int]   = mapped_column(Integer, ForeignKey("alerts.id", ondelete="CASCADE"), nullable=False)
-    repetition_count: Mapped[int]   = mapped_column(Integer, nullable=False)
-    pattern_duration: Mapped[float] = mapped_column(Float, nullable=False)   # 패턴 지속 시간(초)
-    rep_per_min:      Mapped[float] = mapped_column(Float, nullable=False)   # 분당 반복 횟수
-    dtw_similarity:   Mapped[float] = mapped_column(Float, nullable=False)
-    body_part:        Mapped[str | None] = mapped_column(String(50), nullable=True)
-    action_class:     Mapped[str | None] = mapped_column(String(50), nullable=True)
-    sequence_id:      Mapped[str | None] = mapped_column(String(36), nullable=True)  # action_sequences 참조
+    repetition_count: Mapped[int]   = mapped_column(Integer, nullable=False)          # 반복 횟수
+    pattern_duration: Mapped[float] = mapped_column(Float, nullable=False)            # 패턴 지속시간(초)
+    rep_per_min:      Mapped[float] = mapped_column(Float, nullable=False)            # 분당 반복 횟수
+    dtw_similarity:   Mapped[float] = mapped_column(Float, nullable=False)            # DTW 유사도
+    body_part:        Mapped[str | None] = mapped_column(String(50), nullable=True)   # 반복 신체부위
 
     alert = relationship("Alert", back_populates="repetition_alert")
 

@@ -13,6 +13,8 @@
 
 .monitor-page__video-area {
   flex: 1;
+  min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 12px;
@@ -23,17 +25,21 @@
 
 /* 단일 뷰 */
 .monitor-page__single-layout {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  height: 100%;
   gap: 8px;
+  overflow: hidden;
 }
 .monitor-page__main {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 .monitor-page__main .monitor-stream--main {
   width: 100%;
@@ -42,16 +48,51 @@
   aspect-ratio: unset;
 }
 
+/* PTZ 플로팅 버튼 */
+.ptz-floating-btn {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #171718;
+  color: #d8d5d5;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 110;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s, transform 0.1s;
+}
+
+.ptz-floating-btn:hover {
+  background: #6c90be;
+}
+
+.ptz-floating-btn:active {
+  transform: scale(0.95);
+}
+
+.ptz-floating-btn--open {
+  background: #6c90be;
+}
+
 /* 하단 썸네일 */
 .monitor-page__thumbs {
   display: flex;
   gap: 8px;
-  height: 160px;
-  min-height: 160px;
+  height: 140px;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 .monitor-page__thumb-item {
-  width: 240px;
-  min-width: 240px;
+  width: 220px;
+  min-width: 220px;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 .monitor-page__thumb-item .monitor-stream--thumb {
   height: 100%;
@@ -84,5 +125,5 @@
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: hidden;
 }

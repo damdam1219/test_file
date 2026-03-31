@@ -49,6 +49,25 @@
   align-items: center;
   gap: 12px;
 }
+.monitor-camerabar__ptz-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(140, 171, 212, 0.4);
+  background: rgba(140, 171, 212, 0.1);
+  color: #8CABD4;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.monitor-camerabar__ptz-btn:hover {
+  background: rgba(140, 171, 212, 0.25);
+  color: #fff;
+}
+
 .monitor-camerabar__grid-btn {
   display: flex;
   align-items: center;

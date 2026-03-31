@@ -37,8 +37,7 @@ class RebaResult(Base):
     # TTL: alerts와 동일하게 30일 — uploaded=TRUE AND timestamp < NOW() - INTERVAL '30 days' 조건으로 삭제
 
     # ─── 관계 ────────────────────────────────────────────────
-    camera     = relationship("Camera", back_populates="reba_results")
-    reba_alert = relationship("RebaAlert", back_populates="reba_result", uselist=False)
+    camera = relationship("Camera", back_populates="reba_results")
 
     # ─── 제약 및 인덱스 ──────────────────────────────────────
     __table_args__ = (

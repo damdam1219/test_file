@@ -15,8 +15,9 @@ class Camera(Base, TimestampMixin):
     enabled:         Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     # ─── 관계 ────────────────────────────────────────────────
-    worker_tracks  = relationship("WorkerTrack",    back_populates="camera", cascade="all, delete-orphan")
-    reba_results   = relationship("RebaResult",     back_populates="camera", cascade="all, delete-orphan")
-    fatigue_logs   = relationship("FatigueLog",     back_populates="camera", cascade="all, delete-orphan")
-    alerts         = relationship("Alert",          back_populates="camera", cascade="all, delete-orphan")
+    worker_tracks    = relationship("WorkerTrack",    back_populates="camera", cascade="all, delete-orphan")
+    reba_results     = relationship("RebaResult",     back_populates="camera", cascade="all, delete-orphan")
+    fatigue_logs     = relationship("FatigueLog",     back_populates="camera", cascade="all, delete-orphan")
+    alerts           = relationship("Alert",          back_populates="camera", cascade="all, delete-orphan")
     action_sequences = relationship("ActionSequence", back_populates="camera", cascade="all, delete-orphan")
+    daily_reports    = relationship("DailyReport",    back_populates="camera")

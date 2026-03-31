@@ -1,4 +1,4 @@
-import { Radio, Volume2 } from "lucide-react";
+import { Radio, Volume2, Move } from "lucide-react";
 import "./ActionButtons.css";
 
 export default function ActionButtons() {
