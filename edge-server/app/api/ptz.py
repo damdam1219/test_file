@@ -9,9 +9,13 @@ PTZ 카메라 제어 API 라우터
   POST /api/cameras/{camera_id}/ptz/speed        — 속도 설정 (상태 저장)
 """
 
-from fastapi import APIRouter, HTTPException
+import threading
+
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.api.auth import get_current_user
+from app.models.user import User
 from app.services.ptz.hikvision_ptz import (
     ptz_move,
     ptz_stop,
@@ -24,6 +28,7 @@ router = APIRouter(prefix="/api/cameras", tags=["ptz"])
 
 # 카메라별 속도 상태 (메모리 캐시; 추후 DB/Redis로 이관 가능)
 _camera_speed: dict[str, dict[str, int]] = {}
+_speed_lock = threading.Lock()
 
 
 # ── Request 스키마 ──────────────────────────────────────────
@@ -52,7 +57,8 @@ class SpeedRequest(BaseModel):
 # ── 헬퍼 ───────────────────────────────────────────────────
 
 def _get_speed(camera_id: str) -> dict[str, int]:
-    return _camera_speed.get(camera_id, {"pan": 50, "tilt": 50, "zoom": 50})
+    with _speed_lock:
+        return dict(_camera_speed.get(camera_id, {"pan": 50, "tilt": 50, "zoom": 50}))
 
 
 def _http_error(status: int, camera_id: str, action: str) -> None:
@@ -66,7 +72,7 @@ def _http_error(status: int, camera_id: str, action: str) -> None:
 # ── 엔드포인트 ─────────────────────────────────────────────
 
 @router.post("/{camera_id}/ptz/move")
-async def move(camera_id: str, body: MoveRequest):
+async def move(camera_id: str, body: MoveRequest, _: User = Depends(get_current_user)):
     ip, user, pw = get_camera_credentials(camera_id)
     speed = _get_speed(camera_id)
     pan_s  = body.pan_speed  or speed["pan"]
@@ -77,7 +83,7 @@ async def move(camera_id: str, body: MoveRequest):
 
 
 @router.post("/{camera_id}/ptz/stop")
-async def stop(camera_id: str):
+async def stop(camera_id: str, _: User = Depends(get_current_user)):
     ip, user, pw = get_camera_credentials(camera_id)
     status = await ptz_stop(ip, user, pw)
     _http_error(status, camera_id, "stop")
@@ -85,7 +91,7 @@ async def stop(camera_id: str):
 
 
 @router.post("/{camera_id}/ptz/zoom")
-async def zoom(camera_id: str, body: ZoomRequest):
+async def zoom(camera_id: str, body: ZoomRequest, _: User = Depends(get_current_user)):
     ip, user, pw = get_camera_credentials(camera_id)
     speed  = _get_speed(camera_id)
     zoom_s = body.speed or speed["zoom"]
@@ -95,7 +101,7 @@ async def zoom(camera_id: str, body: ZoomRequest):
 
 
 @router.post("/{camera_id}/ptz/preset/goto")
-async def goto_preset(camera_id: str, body: PresetRequest):
+async def goto_preset(camera_id: str, body: PresetRequest, _: User = Depends(get_current_user)):
     ip, user, pw = get_camera_credentials(camera_id)
     status = await ptz_goto_preset(ip, user, pw, body.preset_id)
     _http_error(status, camera_id, f"preset/{body.preset_id}/goto")
@@ -103,10 +109,12 @@ async def goto_preset(camera_id: str, body: PresetRequest):
 
 
 @router.post("/{camera_id}/ptz/speed")
-async def set_speed(camera_id: str, body: SpeedRequest):
-    _camera_speed[camera_id] = {
-        "pan":  body.pan_speed,
-        "tilt": body.tilt_speed,
-        "zoom": body.zoom_speed,
-    }
-    return {"ok": True, "speed": _camera_speed[camera_id]}
+async def set_speed(camera_id: str, body: SpeedRequest, _: User = Depends(get_current_user)):
+    with _speed_lock:
+        _camera_speed[camera_id] = {
+            "pan":  body.pan_speed,
+            "tilt": body.tilt_speed,
+            "zoom": body.zoom_speed,
+        }
+        speed_copy = dict(_camera_speed[camera_id])
+    return {"ok": True, "speed": speed_copy}

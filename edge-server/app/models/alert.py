@@ -17,8 +17,9 @@ class Alert(Base):
     alert_type:  Mapped[AlertTypeEnum]  = mapped_column(Enum(AlertTypeEnum), nullable=False)
     alert_level: Mapped[AlertLevelEnum] = mapped_column(Enum(AlertLevelEnum), nullable=False)
     message:     Mapped[str]  = mapped_column(String(255), nullable=False)
-    timestamp:   Mapped[object] = mapped_column(DateTime(timezone=False), server_default=func.now(), nullable=False)
-    uploaded:    Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    timestamp:     Mapped[object] = mapped_column(DateTime(timezone=False), server_default=func.now(), nullable=False)
+    uploaded:      Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    snapshot_path: Mapped[str | None] = mapped_column(String(500), nullable=True)  # 바운딩박스 포함 스냅샷 경로
 
     # ─── 관계 ────────────────────────────────────────────────
     camera           = relationship("Camera", back_populates="alerts")

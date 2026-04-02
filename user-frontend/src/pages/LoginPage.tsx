@@ -5,7 +5,7 @@ import Header from "../components/layout/Header";
 import "./LoginPage.css";
 
 interface Props {
-  onLoginSuccess: (user: object) => void;
+  onLoginSuccess: (userid: string, password: string) => Promise<void>;
 }
 
 export default function LoginPage({ onLoginSuccess }: Props) {
@@ -13,7 +13,7 @@ export default function LoginPage({ onLoginSuccess }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({ username: "", password: "", remember: false });
+  const [formData, setFormData] = useState({ userid: "", password: "", remember: false });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -26,16 +26,7 @@ export default function LoginPage({ onLoginSuccess }: Props) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: formData.username, password: formData.password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "로그인에 실패했습니다");
-      sessionStorage.setItem("access_token", data.access_token);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
-      onLoginSuccess(data.user);
+      await onLoginSuccess(formData.userid, formData.password);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "서버 오류가 발생했습니다");
     } finally {
@@ -62,8 +53,8 @@ export default function LoginPage({ onLoginSuccess }: Props) {
               <label className="login-form__label">ID</label>
               <input
                 type="text"
-                name="username"
-                value={formData.username}
+                name="userid"
+                value={formData.userid}
                 onChange={handleChange}
                 placeholder="아이디를 입력하세요"
                 required

@@ -1,13 +1,12 @@
-import { Thermometer, Wind, AlertTriangle, TrendingUp, Activity, Users } from "lucide-react";
-import type { AnalysisStats, EnvironmentData } from "./types";
+import { AlertTriangle, TrendingUp, Activity, Users, Thermometer, Wind } from "lucide-react";
+import type { AnalysisStats } from "./types";
 import { getRebaColor, COLORS } from "./types";
 
 interface Props {
   stats: AnalysisStats;
-  environment: EnvironmentData;
 }
 
-export default function AnalysisStatCards({ stats, environment }: Props) {
+export default function AnalysisStatCards({ stats }: Props) {
   return (
     <div className="analysis-stat-cards">
       <div className="analysis-stat-card">
@@ -15,7 +14,7 @@ export default function AnalysisStatCards({ stats, environment }: Props) {
           <Thermometer size={14} /> 온/습도 평균
         </div>
         <div className="analysis-stat-card__value analysis-stat-card__value--small">
-          {environment.avg_temperature.toFixed(1)}°C / {environment.avg_humidity.toFixed(1)}%
+          24.5°C / 55.3%
         </div>
       </div>
 
@@ -23,11 +22,8 @@ export default function AnalysisStatCards({ stats, environment }: Props) {
         <div className="analysis-stat-card__label">
           <Wind size={14} /> 가스 유출 수치
         </div>
-        <div
-          className="analysis-stat-card__value"
-          style={{ color: environment.avg_gas > 50 ? COLORS.danger : COLORS.safe }}
-        >
-          {environment.avg_gas.toFixed(1)} <span className="analysis-stat-card__unit">ppm</span>
+        <div className="analysis-stat-card__value" style={{ color: COLORS.warning }}>
+          12.7<span className="analysis-stat-card__unit">ppm</span>
         </div>
       </div>
 

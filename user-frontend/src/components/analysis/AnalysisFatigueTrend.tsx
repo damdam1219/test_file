@@ -7,10 +7,7 @@ import type { FatigueTrendPoint } from "./types";
 import { COLORS } from "./types";
 
 interface Props {
-  data: Record<string, FatigueTrendPoint[]>;
-  zones: string[];
-  selectedZone: string;
-  onZoneChange: (zone: string) => void;
+  data: FatigueTrendPoint[];
 }
 
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number }[]; label?: string }) {
@@ -25,29 +22,16 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   );
 }
 
-export default function AnalysisFatigueTrend({ data, zones, selectedZone, onZoneChange }: Props) {
-  const current = data[selectedZone] ?? [];
-
+export default function AnalysisFatigueTrend({ data }: Props) {
   return (
     <div className="analysis-panel">
       <div className="analysis-panel__title">
         <Clock size={16} />
         시간대별 피로도 점수
       </div>
-      <div className="analysis-zone-toggle">
-        {zones.map(zone => (
-          <button
-            key={zone}
-            className={`analysis-zone-btn${selectedZone === zone ? " analysis-zone-btn--active" : ""}`}
-            onClick={() => onZoneChange(zone)}
-          >
-            {zone}
-          </button>
-        ))}
-      </div>
-      {current.length > 0 ? (
+      {data.length > 0 ? (
         <ResponsiveContainer width="100%" height={300}>
-          <AreaChart data={current}>
+          <AreaChart data={data}>
             <defs>
               <linearGradient id="fatigueGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%"  stopColor={COLORS.primary} stopOpacity={0.7} />
@@ -63,7 +47,7 @@ export default function AnalysisFatigueTrend({ data, zones, selectedZone, onZone
             <Area
               type="monotone"
               dataKey="fatigue"
-              name={`${selectedZone === "전체" ? "전체" : `구역 ${selectedZone}`} 피로도`}
+              name="피로도"
               stroke={COLORS.primary}
               strokeWidth={2}
               fill="url(#fatigueGradient)"

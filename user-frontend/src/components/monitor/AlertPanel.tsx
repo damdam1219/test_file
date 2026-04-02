@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Bell, Activity, RefreshCw, AlertTriangle, Clock, Eye, X, Users, AlertOctagon } from "lucide-react";
+import type { ReactElement } from "react";
+import { Bell, Activity, RefreshCw, AlertTriangle, Clock, Eye } from "lucide-react";
+import AlertDetailModal from "../analysis/AlertDetailModal";
+import type { AnalysisAlert } from "../analysis/types";
 import "./AlertPanel.css";
 
 interface AlertItem {
@@ -9,6 +12,9 @@ interface AlertItem {
   type: "fatigue" | "repetition" | "reba";
   message: string;
   timestamp: number;
+  camera_id?: number;
+  camera_name?: string;
+  camera_zone?: string;
 }
 
 interface Props {
@@ -24,18 +30,7 @@ function formatTime(timestamp: number): string {
   });
 }
 
-function formatFullTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleString("ko-KR", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-}
-
-const TYPE_ICON: Record<AlertItem["type"], JSX.Element> = {
+const TYPE_ICON: Record<AlertItem["type"], ReactElement> = {
   fatigue:    <Activity size={13} />,
   repetition: <RefreshCw size={13} />,
   reba:       <AlertTriangle size={13} />,
@@ -47,91 +42,22 @@ const TYPE_LABEL: Record<AlertItem["type"], string> = {
   reba:       "자세위험",
 };
 
-const TYPE_DESC: Record<AlertItem["type"], string> = {
-  fatigue:    "작업자의 신체 누적 피로도가 임계값을 초과했습니다. 즉시 휴식을 취하도록 조치하세요.",
-  repetition: "동일한 동작이 반복적으로 감지되었습니다. 작업 방식 변경이나 교대 조치가 필요합니다.",
-  reba:       "REBA 평가 결과 위험한 자세가 감지되었습니다. 즉각적인 자세 교정이 필요합니다.",
-};
-
-// ── 상황확인 모달 ────────────────────────────────────────────────────
-function AlertModal({ alert, onClose, onDismiss }: {
-  alert: AlertItem;
-  onClose: () => void;
-  onDismiss: (id: string) => void;
-}) {
-  const handleConfirm = () => {
-    onDismiss(alert.id);
-    onClose();
+/** AlertItem → AlertDetailModal이 요구하는 AnalysisAlert 형태로 변환 */
+function toAnalysisAlert(a: AlertItem): AnalysisAlert {
+  return {
+    id:           parseInt(a.id) || 0,
+    type:         a.level,          // "danger" | "warning"
+    alert_type:   a.type,           // "fatigue" | "repetition" | "reba"
+    message:      a.message,
+    timestamp:    new Date(a.timestamp).toISOString(),
+    camera_id:    a.camera_id ?? 0,
+    camera_name:  a.camera_name,
+    camera_zone:  a.camera_zone,
+    track_id:     a.track_id,
+    has_snapshot: false,
   };
-
-  return (
-    <div className="alert-modal-overlay" onClick={onClose}>
-      <div className="alert-modal" onClick={e => e.stopPropagation()}>
-        {/* 헤더 */}
-        <div className={`alert-modal__header alert-modal__header--${alert.level}`}>
-          <div className="alert-modal__header-left">
-            <AlertOctagon size={18} />
-            <span className="alert-modal__title">위험 상황 상세 정보</span>
-          </div>
-          <button className="alert-modal__close" onClick={onClose}>
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* 본문 */}
-        <div className="alert-modal__body">
-          {/* 알림 레벨 뱃지 */}
-          <div className="alert-modal__level-row">
-            <span className={`alert-modal__level-badge alert-modal__level-badge--${alert.level}`}>
-              {TYPE_ICON[alert.type]}
-              {alert.level === "danger" ? "위험" : "주의"} · {TYPE_LABEL[alert.type]}
-            </span>
-          </div>
-
-          {/* 메시지 */}
-          <p className="alert-modal__message">{alert.message}</p>
-
-          {/* 설명 */}
-          <p className="alert-modal__desc">{TYPE_DESC[alert.type]}</p>
-
-          {/* 정보 그리드 */}
-          <div className="alert-modal__info-grid">
-            <div className="alert-modal__info-row">
-              <span className="alert-modal__info-label">
-                <Clock size={13} /> 발생 시간
-              </span>
-              <span className="alert-modal__info-value">{formatFullTime(alert.timestamp)}</span>
-            </div>
-            <div className="alert-modal__info-row">
-              <span className="alert-modal__info-label">
-                <Users size={13} /> 작업자 ID
-              </span>
-              <span className="alert-modal__info-value">#{alert.track_id}</span>
-            </div>
-            <div className="alert-modal__info-row">
-              <span className="alert-modal__info-label">
-                <AlertTriangle size={13} /> 알림 유형
-              </span>
-              <span className="alert-modal__info-value">{TYPE_LABEL[alert.type]}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 푸터 */}
-        <div className="alert-modal__footer">
-          <button className="alert-modal__btn alert-modal__btn--cancel" onClick={onClose}>
-            닫기
-          </button>
-          <button className="alert-modal__btn alert-modal__btn--confirm" onClick={handleConfirm}>
-            확인 완료 (알림 삭제)
-          </button>
-        </div>
-      </div>
-    </div>
-  );
 }
 
-// ── AlertPanel 본체 ──────────────────────────────────────────────────
 export default function AlertPanel({ alerts, onDismiss }: Props) {
   const [selectedAlert, setSelectedAlert] = useState<AlertItem | null>(null);
 
@@ -180,12 +106,11 @@ export default function AlertPanel({ alerts, onDismiss }: Props) {
         </div>
       </div>
 
-      {/* 모달 */}
       {selectedAlert && (
-        <AlertModal
-          alert={selectedAlert}
+        <AlertDetailModal
+          alert={toAnalysisAlert(selectedAlert)}
           onClose={() => setSelectedAlert(null)}
-          onDismiss={onDismiss}
+          onDismiss={() => onDismiss(selectedAlert.id)}
         />
       )}
     </>

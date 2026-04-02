@@ -6,9 +6,10 @@ import "./Header.css";
 interface Props {
   onLogout?: () => void;
   variant?: "app" | "auth"; // app: 로그인 후, auth: 로그인 전
+  displayName?: string;
 }
 
-export default function Header({ onLogout, variant = "app" }: Props) {
+export default function Header({ onLogout, variant = "app", displayName = "사용자" }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const [time, setTime] = useState(new Date());
@@ -59,9 +60,9 @@ export default function Header({ onLogout, variant = "app" }: Props) {
             <span className="header__clock-time">{formatTime(time)}</span>
           </div>
 
-          <div className="header__user" onClick={() => setDropdownOpen(v => !v)}>
+          <div className={`header__user ${dropdownOpen ? "header__user--active" : ""}`} onClick={() => setDropdownOpen(v => !v)}>
             <User size={15} />
-            <span className="header__user-name">사용자</span>
+            <span className="header__user-name">{displayName}</span>
 
             {dropdownOpen && (
               <div className="header__dropdown">

@@ -1,0 +1,16 @@
+alembic
+bcrypt
+fastapi
+numpy
+opencv-python-headless
+passlib
+python-multipart
+sqlalchemy[asyncio]
+aiosqlite
+asyncpg
+uvicorn
+ultralytics
+httpx
+pyjwt
+redis
+python-jose[cryptography]

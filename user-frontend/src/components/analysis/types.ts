@@ -1,67 +1,67 @@
 export interface AnalysisStats {
   danger_count: number;
-  avg_fatigue: number;
-  avg_reba: number;
-  alert_count: number;
-}
-
-export interface EnvironmentData {
-  avg_temperature: number;
-  avg_humidity: number;
-  avg_gas: number;
+  avg_fatigue:  number;
+  avg_reba:     number;
+  alert_count:  number;
 }
 
 export interface FatigueTrendPoint {
-  time: string;
+  time:    string;
   fatigue: number;
 }
 
 export interface JointUsageItem {
-  label: string;
+  label:       string;
   usage_ratio: number;
   avg_fatigue: number;
-  joint: string;
+  joint:       string;
+}
+
+export interface WorkerRankItem {
+  rank:          number;
+  worker_id:     number;
+  avg_reba:      number;
+  danger_count:  number;
+  avg_fatigue:   number;
+  weak_joint:    string;
+  weak_joint_key: string;
+}
+
+export interface AnalysisAlert {
+  id:           number;
+  type:         "danger" | "warning" | "info";
+  alert_type?:  string;
+  message:      string;
+  timestamp:    string;
+  camera_id:    number | string;
+  camera_name?: string;
+  camera_zone?: string;
+  track_id?:    number;
+  worker_id?:   number;
+  zone?:        string;
+  reba_score?:  number | null;
+  risk_level?:  string | null;
+  snapshot?:    string | null;
+  has_snapshot?: boolean;
+}
+
+export interface InsightsData {
+  insights:        string[];
+  recommendations: string[];
 }
 
 export interface DangerTypeItem {
-  type: string;
+  type:  string;
   count: number;
   color: string;
 }
 
 export interface PosturePattern {
-  joints: string[];
+  joints:      string[];
   joints_keys: string[];
-  count: number;
-  ratio: number;
-  avg_reba: number;
-}
-
-export interface WorkerRankItem {
-  worker_id: number;
-  avg_reba: number;
-  danger_count: number;
-  avg_fatigue: number;
-  weak_joint: string;
-  weak_joint_key: string;
-}
-
-export interface AnalysisAlert {
-  id: number;
-  type: "danger" | "warning" | "info";
-  message: string;
-  timestamp: string;
-  camera_id: string;
-  zone: string;
-  worker_id: number;
-  reba_score: number | null;
-  risk_level: "very_high" | "high" | "medium" | "low" | null;
-  snapshot: string | null;
-}
-
-export interface InsightsData {
-  insights: string[];
-  recommendations: string[];
+  count:       number;
+  ratio:       number;
+  avg_reba:    number;
 }
 
 export const COLORS = {

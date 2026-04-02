@@ -53,13 +53,16 @@ interface RepetitionMessage {
 }
 
 export interface BackendAlert {
-  track_id: number;
-  level: "warning" | "danger";
-  type: "fatigue" | "repetition";
-  timestamp: string | Date;
-  message: string;
-  body_part?: string;
-  fatigue?: number;
+  track_id:    number;
+  level:       "warning" | "danger";
+  type:        "fatigue" | "repetition";
+  timestamp:   string | Date;
+  message:     string;
+  body_part?:  string;
+  fatigue?:    number;
+  camera_id?:  number;
+  camera_name?: string;
+  camera_zone?: string;
 }
 
 interface AlertsMessage {
@@ -72,7 +75,7 @@ type WsMessage = FrameMessage | FatigueMessage | RepetitionMessage | AlertsMessa
 const RECONNECT_INTERVAL = 3000;
 const RECONNECT_MAX = 10;
 
-export function useWebSocket(cameraId: string, enabled: boolean = true) {
+export function useWebSocket(cameraId: number | string, enabled: boolean = true) {
   const wsRef        = useRef<WebSocket | null>(null);
   const retryCount   = useRef(0);
   const retryTimer   = useRef<ReturnType<typeof setTimeout> | null>(null);

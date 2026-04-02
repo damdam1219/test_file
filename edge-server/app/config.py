@@ -9,18 +9,6 @@ class Settings(BaseSettings):
     EDGE_PORT: int = 7001
     DEBUG: bool = False
 
-    # ─── 카메라 (테스트용 하드코딩 - 추후 DB 입력으로 변경) ──
-    # TODO: 운영 시 카메라 정보는 DB에서 로드하도록 변경
-    TEST_CAMERA_IP: str = "192.168.1.65"
-    TEST_CAMERA_USER: str = "admin"
-    TEST_CAMERA_PASSWORD: str = "Line2026@"
-
-    @property
-    def TEST_CAMERA_RTSP_URL(self) -> str:
-        from urllib.parse import quote
-        password = quote(self.TEST_CAMERA_PASSWORD, safe="")
-        return f"rtsp://{self.TEST_CAMERA_USER}:{password}@{self.TEST_CAMERA_IP}:554/Streaming/Channels/101"
-
     # ─── WebSocket ─────────────────────────────────────────
     MAX_WS_CONNECTIONS: int = 10  # 전체 합산 기준
 
@@ -90,10 +78,15 @@ class Settings(BaseSettings):
     REPETITION_WARNING_COUNT: int = 20  # 주의: 반복 20회 이상 (5분 이내)
     REPETITION_DANGER_COUNT:  int = 40  # 위험: 반복 40회 이상 (5분 경과 후 계속 반복)
 
+    # ─── 스냅샷 저장 ────────────────────────────────────────
+    SNAPSHOT_DIR: str = "snapshots"   # 알림 스냅샷 저장 폴더 (엣지 로컬)
+
     # ─── JWT ───────────────────────────────────────────────
-    JWT_SECRET_KEY: str = "change-this-secret-in-production"
+    JWT_SECRET_KEY: str = ""  # .env 에서 반드시 설정 (미설정 시 서버 시작 거부)
     JWT_ALGORITHM: str = "HS256"
-    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24시간
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 15          # Access Token 15분
+    JWT_REFRESH_TOKEN_EXPIRE_DAYS:   int = 7           # Refresh Token 7일
+    JWT_REFRESH_COOKIE_NAME:         str = "refresh_token"
 
     # ─── ByteTrack 추적기 설정 ──────────────────────────────
     TRACK_HIGH_THRESH:   float = 0.6   # 1차 매칭 감지 신뢰도 임계값

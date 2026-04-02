@@ -1,4 +1,4 @@
-import { API_BASE } from "./index";
+import { API_BASE, authFetch } from "./index";
 
 export type PTZDirection =
   | "up" | "down" | "left" | "right"
@@ -26,7 +26,7 @@ export interface PTZSpeedPayload {
 }
 
 export async function ptzMove(cameraId: string, payload: PTZMovePayload): Promise<void> {
-  await fetch(`${API_BASE}/api/cameras/${cameraId}/ptz/move`, {
+  await authFetch(`${API_BASE}/api/cameras/${cameraId}/ptz/move`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -34,13 +34,13 @@ export async function ptzMove(cameraId: string, payload: PTZMovePayload): Promis
 }
 
 export async function ptzStop(cameraId: string): Promise<void> {
-  await fetch(`${API_BASE}/api/cameras/${cameraId}/ptz/stop`, {
+  await authFetch(`${API_BASE}/api/cameras/${cameraId}/ptz/stop`, {
     method: "POST",
   });
 }
 
 export async function ptzZoom(cameraId: string, payload: PTZZoomPayload): Promise<void> {
-  await fetch(`${API_BASE}/api/cameras/${cameraId}/ptz/zoom`, {
+  await authFetch(`${API_BASE}/api/cameras/${cameraId}/ptz/zoom`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -48,7 +48,7 @@ export async function ptzZoom(cameraId: string, payload: PTZZoomPayload): Promis
 }
 
 export async function ptzGoToPreset(cameraId: string, payload: PTZPresetPayload): Promise<void> {
-  await fetch(`${API_BASE}/api/cameras/${cameraId}/ptz/preset/goto`, {
+  await authFetch(`${API_BASE}/api/cameras/${cameraId}/ptz/preset/goto`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -56,7 +56,7 @@ export async function ptzGoToPreset(cameraId: string, payload: PTZPresetPayload)
 }
 
 export async function ptzSetSpeed(cameraId: string, payload: PTZSpeedPayload): Promise<void> {
-  await fetch(`${API_BASE}/api/cameras/${cameraId}/ptz/speed`, {
+  await authFetch(`${API_BASE}/api/cameras/${cameraId}/ptz/speed`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

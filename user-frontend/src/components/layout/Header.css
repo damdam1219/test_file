@@ -101,8 +101,11 @@
   font-size: 0.8rem;
   user-select: none;
 }
-.header__user:hover {
-  background: var(--bg-elevated);
+.header__user:hover,
+.header__user--active {
+  background: #374151;
+  border-color: #6b7280;
+  color: #fff;
 }
 
 .header__dropdown {

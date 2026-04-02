@@ -18,7 +18,7 @@ const RISK_BG: Record<string, string> = {
 };
 
 interface Props {
-  cameraId: string;
+  cameraId: number | string | null;
   cameraName: string;
   mode: "main" | "thumb";
   active?: boolean;
@@ -55,7 +55,7 @@ export default function StreamView({
 }: Props) {
   // thumb 모드는 자체 WebSocket 사용, main 모드는 props 우선
   const wsData = useWebSocket(
-    mode === "thumb" ? cameraId : "",  // main이면 빈 문자열로 연결 안 함
+    mode === "thumb" ? (cameraId ?? "") : "",  // main이면 빈 문자열로 연결 안 함
     mode === "thumb" ? active : false,
   );
 

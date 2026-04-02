@@ -2,23 +2,23 @@ from pydantic import BaseModel, EmailStr
 
 
 class RegisterRequest(BaseModel):
-    username:  str
-    full_name: str | None = None
-    email:     EmailStr
-    password:  str
+    userid:   str
+    username: str | None = None
+    email:    EmailStr
+    password: str
 
 
 class LoginRequest(BaseModel):
-    username: str
+    userid:   str
     password: str
 
 
 class UserResponse(BaseModel):
-    id:        int
-    username:  str
-    full_name: str | None
-    email:     str
-    role:      str
+    id:       int
+    userid:   str
+    username: str | None
+    email:    str
+    role:     str
 
     model_config = {"from_attributes": True}
 
@@ -26,4 +26,5 @@ class UserResponse(BaseModel):
 class LoginResponse(BaseModel):
     access_token: str
     token_type:   str = "bearer"
+    expires_in:   int           # Access Token 만료까지 남은 초
     user:         UserResponse

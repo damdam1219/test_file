@@ -11,11 +11,11 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
-  const [usernameStatus, setUsernameStatus] = useState<null | "checking" | "available" | "taken">(null);
+  const [useridStatus, setUseridStatus] = useState<null | "checking" | "available" | "taken">(null);
 
   const [formData, setFormData] = useState({
+    userid: "",
     username: "",
-    full_name: "",
     email: "",
     password: "",
     passwordConfirm: "",
@@ -27,32 +27,32 @@ export default function RegisterPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
     setError("");
     setSuccess("");
-    if (name === "username") setUsernameStatus(null);
+    if (name === "userid") setUseridStatus(null);
   };
 
-  const checkUsername = useCallback(async () => {
-    const username = formData.username.trim();
-    if (username.length < 3) {
+  const checkUserid = useCallback(async () => {
+    const userid = formData.userid.trim();
+    if (userid.length < 3) {
       setError("ID는 3자 이상이어야 합니다.");
       return;
     }
-    setUsernameStatus("checking");
+    setUseridStatus("checking");
     try {
-      const res = await fetch(`/auth/check-username?username=${encodeURIComponent(username)}`);
+      const res = await fetch(`/auth/check-username?username=${encodeURIComponent(userid)}`);
       const data = await res.json();
-      setUsernameStatus(data.available ? "available" : "taken");
+      setUseridStatus(data.available ? "available" : "taken");
     } catch {
-      setUsernameStatus(null);
+      setUseridStatus(null);
       setError("중복 확인 중 오류가 발생했습니다.");
     }
-  }, [formData.username]);
+  }, [formData.userid]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setSuccess("");
 
-    if (usernameStatus !== "available") {
+    if (useridStatus !== "available") {
       setError("ID 중복 확인을 완료해주세요.");
       return;
     }
@@ -107,8 +107,8 @@ export default function RegisterPage() {
               <div className="register-form__username-row">
                 <input
                   type="text"
-                  name="username"
-                  value={formData.username}
+                  name="userid"
+                  value={formData.userid}
                   onChange={handleChange}
                   placeholder="ID를 입력하세요 (3자 이상)"
                   required
@@ -119,21 +119,21 @@ export default function RegisterPage() {
                 />
                 <button
                   type="button"
-                  onClick={checkUsername}
-                  disabled={usernameStatus === "checking" || formData.username.length < 3}
+                  onClick={checkUserid}
+                  disabled={useridStatus === "checking" || formData.userid.length < 3}
                   className="register-form__check-btn"
                 >
-                  {usernameStatus === "checking" ? (
+                  {useridStatus === "checking" ? (
                     <Loader size={14} className="register-spin" />
                   ) : "중복 확인"}
                 </button>
               </div>
-              {usernameStatus === "available" && (
+              {useridStatus === "available" && (
                 <span className="register-form__status register-form__status--ok">
                   <CheckCircle size={14} /> 사용 가능한 ID입니다
                 </span>
               )}
-              {usernameStatus === "taken" && (
+              {useridStatus === "taken" && (
                 <span className="register-form__status register-form__status--err">
                   <XCircle size={14} /> 이미 사용 중인 ID입니다
                 </span>
@@ -145,8 +145,8 @@ export default function RegisterPage() {
               <label className="register-form__label">이름</label>
               <input
                 type="text"
-                name="full_name"
-                value={formData.full_name}
+                name="username"
+                value={formData.username}
                 onChange={handleChange}
                 placeholder="실제 이름을 입력하세요"
                 maxLength={100}

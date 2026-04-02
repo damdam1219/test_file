@@ -7,7 +7,7 @@ import { usePTZControl, PTZActions, type PTZAction } from "../../hooks/usePTZCon
 import "./PTZModal.css";
 
 interface Props {
-  cameraId: string;
+  cameraId: number | string | null;
   cameraName: string;
   onClose: () => void;
 }

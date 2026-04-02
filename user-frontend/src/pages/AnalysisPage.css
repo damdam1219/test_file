@@ -17,17 +17,17 @@
 /* ── 헤더 ───────────────────────────────────────────────────── */
 .analysis-page__header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
 }
 
 .analysis-page__title {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #e0e0e0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
   margin: 0;
+  text-align: center;
 }
 
 .analysis-page__controls {
@@ -97,10 +97,9 @@
 /* ── 통계 카드 ─────────────────────────────────────────────── */
 .analysis-stat-cards {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 10px;
-  flex-shrink: 0;
-  width: 320px;
+  width: 100%;
 }
 
 .analysis-stat-card {
@@ -640,13 +639,17 @@
 .analysis-modal__btn--primary:hover { background: #34495e; }
 
 /* ── 반응형 ─────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .analysis-stat-cards { grid-template-columns: repeat(3, 1fr); }
+}
+
 @media (max-width: 900px) {
   .analysis-grid { grid-template-columns: 1fr; }
-  .analysis-top-section { flex-direction: column; }
-  .analysis-stat-cards { width: 100%; grid-template-columns: repeat(3, 1fr); }
+  .analysis-stat-cards { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 600px) {
   .analysis-stat-cards { grid-template-columns: repeat(2, 1fr); }
   .analysis-page__header { flex-direction: column; align-items: flex-start; }
+  .analysis-page__title { font-size: 1.3rem; }
 }

@@ -2,6 +2,7 @@ import asyncio
 import base64
 import json
 import logging
+import os
 import time
 import threading
 from datetime import datetime, timezone
@@ -19,29 +20,31 @@ from app.services.analysis.fatigue_calculator import BodyPart
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["websocket"])
 
-_capture_tasks: dict[str, asyncio.Task] = {}
-_camera_db_id_cache: dict[str, int | None] = {}  # camera_id(str) → DB id(int) 캐시
+_capture_tasks: dict[int, asyncio.Task] = {}
 
 # 브라우저 재접속 대기 타임아웃 (초)
 _STREAM_IDLE_TIMEOUT = 60
 
 
-async def _resolve_camera_db_id(camera_id: str) -> int | None:
-    """camera_id 문자열로 DB cameras.id 조회 (캐시 사용)"""
-    if camera_id in _camera_db_id_cache:
-        return _camera_db_id_cache[camera_id]
+async def _get_camera_rtsp(camera_id: int) -> str | None:
+    """DB에서 camera_id(int)로 rtsp_url 조회"""
     try:
         from sqlalchemy import select
         from app.models.camera import Camera
         async with AsyncSessionLocal() as session:
             result = await session.execute(
-                select(Camera.id).where(Camera.name == camera_id).limit(1)
+                select(Camera.rtsp_url, Camera.enabled).where(Camera.id == camera_id).limit(1)
             )
-            row = result.scalar_one_or_none()
-            _camera_db_id_cache[camera_id] = row
-            return row
+            row = result.one_or_none()
+            if row is None:
+                logger.warning(f"[camera:{camera_id}] DB에 등록되지 않은 카메라")
+                return None
+            if not row.enabled:
+                logger.warning(f"[camera:{camera_id}] 비활성화된 카메라")
+                return None
+            return row.rtsp_url
     except Exception as e:
-        logger.error(f"[{camera_id}] camera DB id 조회 실패: {e}")
+        logger.error(f"[camera:{camera_id}] RTSP URL 조회 실패: {e}")
         return None
 
 
@@ -203,7 +206,73 @@ def _inference_thread(
             time.sleep(sleep_time)
 
 
-async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
+async def _get_camera_info(camera_id: int) -> tuple[str, str]:
+    """DB에서 camera name, zone 조회. 실패 시 빈 문자열 반환"""
+    try:
+        from sqlalchemy import select
+        from app.models.camera import Camera
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(
+                select(Camera.name, Camera.zone).where(Camera.id == camera_id).limit(1)
+            )
+            row = result.one_or_none()
+            if row:
+                return row.name, row.zone
+    except Exception:
+        pass
+    return "", ""
+
+
+def _draw_snapshot_overlay(frame, detections: list) -> None:
+    """
+    스냅샷 저장용 오버레이: bbox + worker ID 표시.
+    frame을 in-place로 수정.
+    """
+    for w in detections:
+        bbox = w.get("bbox")
+        track_id = w.get("track_id")
+        reba = w.get("reba")
+        if not bbox or len(bbox) != 4:
+            continue
+
+        bx, by, bw, bh = [int(v) for v in bbox]
+        risk_level = reba.get("risk_level") if reba else None
+
+        # 위험 등급별 색상 (BGR)
+        if risk_level in ("VERY_HIGH", "HIGH"):
+            color = (60, 60, 220)    # 빨강
+            thickness = 3
+        elif risk_level == "MEDIUM":
+            color = (30, 165, 255)   # 주황
+            thickness = 2
+        else:
+            color = (80, 200, 80)    # 초록
+            thickness = 2
+
+        # bbox 그리기
+        cv2.rectangle(frame, (bx, by), (bx + bw, by + bh), color, thickness)
+
+        # Worker ID 라벨
+        label = f"#{track_id}"
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        font_scale = 0.55
+        font_thickness = 1
+        (tw, th), _ = cv2.getTextSize(label, font, font_scale, font_thickness)
+        label_y = by - 6 if by - 6 > th else by + bh + th + 4
+        cv2.rectangle(frame, (bx, label_y - th - 4), (bx + tw + 6, label_y + 2), color, -1)
+        cv2.putText(frame, label, (bx + 3, label_y - 2), font, font_scale, (255, 255, 255), font_thickness)
+
+        # REBA 점수 표시
+        if reba and reba.get("reba_score") is not None:
+            reba_label = f"REBA:{reba['reba_score']}"
+            (rw, rh), _ = cv2.getTextSize(reba_label, font, 0.45, 1)
+            rx = bx + bw - rw - 4
+            ry = by + bh - 4
+            cv2.rectangle(frame, (rx - 2, ry - rh - 2), (rx + rw + 2, ry + 2), (0, 0, 0), -1)
+            cv2.putText(frame, reba_label, (rx, ry), font, 0.45, color, 1)
+
+
+async def _capture_loop(camera_id: int, rtsp_url: str) -> None:
     """
     스트리밍 루프.
     브라우저가 없어도 _STREAM_IDLE_TIMEOUT 초 동안 스트림 유지.
@@ -218,9 +287,10 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
     fatigue_calc   = get_fatigue_calculator_v2()
     repetition_det = get_repetition_detector()
 
+    cam_key = str(camera_id)
+    camera_name, camera_zone = await _get_camera_info(camera_id)
     reader = FrameReader(rtsp_url)
-    system_state.set_camera_connected(camera_id, rtsp_url)
-    db_camera_id: int | None = await _resolve_camera_db_id(camera_id)
+    system_state.set_camera_connected(cam_key, rtsp_url)
 
     latest_resized: list = [None]
     last_detections: list = [[]]
@@ -231,7 +301,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
     inference_interval = settings.YOLO_INTERVAL / max(settings.STREAM_FPS, 1)
     inference_thread = threading.Thread(
         target=_inference_thread,
-        args=(camera_id, latest_resized, last_detections, stop_event, inference_interval),
+        args=(cam_key, latest_resized, last_detections, stop_event, inference_interval),
         daemon=True,
     )
     inference_thread.start()
@@ -247,7 +317,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
         while True:
             loop_start = time.time()
 
-            clients = system_state.ws_connections.get(camera_id, set())
+            clients = system_state.ws_connections.get(cam_key, set())
 
             if not clients:
                 # 클라이언트 없음 — 타이머 시작
@@ -275,11 +345,12 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
             if frame_count % 30 == 0:
                 elapsed = time.time() - fps_start
                 fps = 30 / elapsed if elapsed > 0 else 0
-                system_state.update_fps(camera_id, round(fps, 1))
+                system_state.update_fps(cam_key, round(fps, 1))
                 fps_start = time.time()
 
             # 시각화
-            annotated = detector.draw(frame, last_detections[0])
+            current_detections = list(last_detections[0])
+            annotated = detector.draw(frame, current_detections)
             if annotated is None:
                 annotated = frame
 
@@ -287,7 +358,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
             encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), settings.STREAM_JPEG_QUALITY]
             ok, buffer = cv2.imencode(".jpg", annotated, encode_param)
             if not ok:
-                logger.warning(f"[{camera_id}] JPEG encoding failed, skipping frame")
+                logger.warning(f"[{cam_key}] JPEG encoding failed, skipping frame")
                 await asyncio.sleep(frame_interval)
                 continue
 
@@ -295,7 +366,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
             stream_w = settings.STREAM_WIDTH
             stream_h = settings.STREAM_HEIGHT
             workers_summary = []
-            for w in last_detections[0]:
+            for w in current_detections:
                 reba = w.get("reba")
                 bbox = w.get("bbox")  # [x, y, w, h] in pixel coords (yolo_detector 포맷)
                 # bbox를 0~1 정규화 비율로 변환 (프론트에서 실제 렌더 크기에 맞게 스케일)
@@ -319,7 +390,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
                 "type":         "frame",
                 "frame":        base64.b64encode(buffer).decode("utf-8"),
                 "person_count": len(last_detections[0]),
-                "fps":          system_state.camera_status.get(camera_id, {}).get("fps", 0),
+                "fps":          system_state.camera_status.get(cam_key, {}).get("fps", 0),
                 "workers":      workers_summary,
             })
 
@@ -331,7 +402,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
                     dead_clients.add(ws)
 
             for ws in dead_clients:
-                await system_state.remove_ws(camera_id, ws)
+                await system_state.remove_ws(cam_key, ws)
 
             # 1초마다 피로도 + 반복동작 계산 후 전송
             now = time.time()
@@ -417,10 +488,13 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
 
                 # 알림 전송 (백엔드에서 생성된 알림만)
                 if all_alerts:
-                    # timestamp를 ISO 문자열로 변환
+                    # timestamp를 ISO 문자열로 변환 + camera 정보 추가
                     for alert in all_alerts:
                         if isinstance(alert["timestamp"], datetime):
                             alert["timestamp"] = alert["timestamp"].isoformat()
+                        alert["camera_id"]   = camera_id
+                        alert["camera_name"] = camera_name
+                        alert["camera_zone"] = camera_zone
 
                     alerts_payload = json.dumps({
                         "type":   "alerts",
@@ -434,7 +508,14 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
 
                 # ── DB 저장: 알림 → alerts / fatigue_alerts / repetition_alerts ──
                 db_alerts = all_alerts
-                if db_alerts and db_camera_id is not None:
+                if db_alerts and camera_id is not None:
+                    # 스냅샷 저장 (bbox + worker ID 오버레이)
+                    base_frame = frame.copy()
+                    _draw_snapshot_overlay(base_frame, last_detections[0])
+                    snapshot_frame = base_frame
+                    snapshot_dir = os.path.join(settings.SNAPSHOT_DIR, str(camera_id))
+                    os.makedirs(snapshot_dir, exist_ok=True)
+
                     try:
                         async with AsyncSessionLocal() as db_session:
                             for a in db_alerts:
@@ -446,13 +527,24 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
                                     alert_level = AlertLevelEnum(a["level"])
                                 except ValueError:
                                     continue
+
+                                # 스냅샷 파일 저장
+                                snap_filename = f"{ts_val.strftime('%Y%m%d_%H%M%S')}_{a['track_id']}.jpg"
+                                snap_path = os.path.join(snapshot_dir, snap_filename)
+                                try:
+                                    cv2.imwrite(snap_path, snapshot_frame)
+                                except Exception as snap_e:
+                                    logger.warning(f"[{camera_id}] 스냅샷 저장 실패: {snap_e}")
+                                    snap_path = None
+
                                 db_alert = Alert(
-                                    camera_id=db_camera_id,
+                                    camera_id=camera_id,
                                     track_id=a["track_id"],
                                     alert_type=alert_type,
                                     alert_level=alert_level,
                                     message=a.get("message", ""),
                                     timestamp=ts_val,
+                                    snapshot_path=snap_path,
                                 )
                                 db_session.add(db_alert)
                                 await db_session.flush()  # id 생성
@@ -481,7 +573,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
 
             # ── DB 저장: fatigue_logs — 30초마다 현재 피로도 스냅샷 ──
             now_log = time.time()
-            if now_log - last_fatigue_logged >= 30.0 and last_detections[0] and db_camera_id is not None:
+            if now_log - last_fatigue_logged >= 30.0 and last_detections[0] and camera_id is not None:
                 last_fatigue_logged = now_log
                 snapshot = []
                 for w in last_detections[0]:
@@ -502,7 +594,7 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
                     primary = max(fatigue_values, key=fatigue_values.get)
                     avg_reba = reba["reba_score"] if reba else 0
                     snapshot.append(FatigueLog(
-                        camera_id=db_camera_id,
+                        camera_id=camera_id,
                         track_id=track_id,
                         fatigue_pct=round(w_state.overall_fatigue, 2),
                         accumulated_min=round(w_state.total_work_time / 60.0, 4),
@@ -532,21 +624,27 @@ async def _capture_loop(camera_id: str, rtsp_url: str) -> None:
         stop_event.set()
         inference_thread.join(timeout=3.0)  # 최대 3초 대기 후 daemon thread 강제 종료
         reader.stop()
-        system_state.set_camera_disconnected(camera_id)
+        system_state.set_camera_disconnected(cam_key)
         _capture_tasks.pop(camera_id, None)
 
 
 @router.websocket("/ws/{camera_id}")
-async def websocket_stream(camera_id: str, ws: WebSocket):
+async def websocket_stream(camera_id: int, ws: WebSocket):
     await ws.accept()
 
-    added = await system_state.add_ws(camera_id, ws)
+    cam_key = str(camera_id)
+    added = await system_state.add_ws(cam_key, ws)
     if not added:
         await ws.close(code=1008, reason="최대 연결 수 초과")
         return
 
-    # TODO: 운영 시 DB에서 camera_id로 RTSP URL 조회하도록 변경
-    rtsp_url = settings.TEST_CAMERA_RTSP_URL
+    # DB에서 RTSP URL 조회
+    rtsp_url = await _get_camera_rtsp(camera_id)
+    if not rtsp_url:
+        await ws.send_text('{"type":"error","message":"등록되지 않았거나 비활성화된 카메라입니다"}')
+        await ws.close(code=1008, reason="카메라 없음")
+        await system_state.remove_ws(cam_key, ws)
+        return
 
     # 스트림이 살아있으면 재사용, 없으면 새로 시작
     if camera_id not in _capture_tasks or _capture_tasks[camera_id].done():
@@ -559,4 +657,4 @@ async def websocket_stream(camera_id: str, ws: WebSocket):
     except WebSocketDisconnect:
         pass
     finally:
-        await system_state.remove_ws(camera_id, ws)
+        await system_state.remove_ws(cam_key, ws)

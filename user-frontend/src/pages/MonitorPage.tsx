@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useWebSocket } from "../hooks/useWebSocket";
+import { authFetch } from "../api";
 import { Move, X } from "lucide-react";
 import CameraBar from "../components/monitor/CameraBar";
 import StreamView from "../components/monitor/StreamView";
@@ -8,10 +9,17 @@ import WorkerPanel from "../components/monitor/WorkerPanel";
 import AlertPanel from "../components/monitor/AlertPanel";
 import ActionButtons from "../components/monitor/ActionButtons";
 import PTZModal from "../components/monitor/PTZModal";
-import { TEST_CAMERAS } from "../api";
 import "./MonitorPage.css";
 
-const CAMERAS = TEST_CAMERAS;
+interface CameraInfo {
+  id: number;
+  name: string;
+  zone: string;
+  rtsp_url: string;
+  enabled: boolean;
+  description: string | null;
+}
+
 type GridMode = "single" | "quad";
 
 export interface AlertItem {
@@ -21,21 +29,35 @@ export interface AlertItem {
   type: "fatigue" | "repetition" | "reba";
   message: string;
   timestamp: number;
+  camera_id?: number;
+  camera_name?: string;
+  camera_zone?: string;
 }
 
 
 export default function MonitorPage() {
+  const [cameras,           setCameras]           = useState<CameraInfo[]>([]);
   const [gridMode,          setGridMode]          = useState<GridMode>("single");
-  const [selectedCam,       setSelectedCam]       = useState(CAMERAS[0].id);
+  const [selectedCam,       setSelectedCam]       = useState<number | null>(null);
   const [detectionOn,       setDetectionOn]       = useState(true);
   const [alerts,            setAlerts]            = useState<AlertItem[]>([]);
   const [selectedWorkerId,  setSelectedWorkerId]  = useState<number | null>(null);
   const [ptzOpen,           setPtzOpen]           = useState(false);
 
-  const selectedCamera = CAMERAS.find(c => c.id === selectedCam) ?? CAMERAS[0];
+  useEffect(() => {
+    authFetch("/cameras")
+      .then((r) => r.ok ? r.json() : [])
+      .then((list: CameraInfo[]) => {
+        setCameras(list);
+        if (list.length > 0) setSelectedCam(list[0].id);
+      })
+      .catch(() => {});
+  }, []);
+
+  const selectedCamera = cameras.find(c => c.id === selectedCam) ?? null;
   const { frame, fps, personCount, connected, connecting, workers, fatigueMap, repetitionMap, backendAlerts } =
-    useWebSocket(selectedCam, selectedCamera.active);
-  const otherCameras = CAMERAS.filter(c => c.id !== selectedCam);
+    useWebSocket(selectedCam ?? 0, selectedCamera?.enabled ?? false);
+  const otherCameras = cameras.filter(c => c.id !== selectedCam);
 
   const avgFatigue = (() => {
     const values = Object.values(fatigueMap).map(w => w.overall_fatigue);
@@ -52,11 +74,14 @@ export default function MonitorPage() {
         level: alert.level,
         type: alert.type,
         message: alert.message,
-        timestamp: typeof alert.timestamp === 'string' 
-          ? new Date(alert.timestamp).getTime() 
-          : alert.timestamp instanceof Date 
-          ? alert.timestamp.getTime() 
+        timestamp: typeof alert.timestamp === 'string'
+          ? new Date(alert.timestamp).getTime()
+          : alert.timestamp instanceof Date
+          ? alert.timestamp.getTime()
           : Date.now(),
+        camera_id:   alert.camera_id,
+        camera_name: alert.camera_name,
+        camera_zone: alert.camera_zone,
       }));
 
       setAlerts(prev => [...newAlerts, ...prev].slice(0, 100));
@@ -70,8 +95,8 @@ export default function MonitorPage() {
 
           {/* CameraBar — video-area 폭과 동일 */}
           <CameraBar
-            cameraName={selectedCamera.name}
-            location={selectedCamera.location}
+            cameraName={selectedCamera?.name ?? ""}
+            location={selectedCamera?.zone ?? ""}
             connected={connected}
             personCount={personCount}
             detectionOn={detectionOn}
@@ -85,8 +110,8 @@ export default function MonitorPage() {
               <div className="monitor-page__main">
                 <StreamView
                   cameraId={selectedCam}
-                  cameraName={selectedCamera.name}
-                  active={selectedCamera.active}
+                  cameraName={selectedCamera?.name ?? ""}
+                  active={selectedCamera?.enabled}
                   mode="main"
                   frame={frame}
                   fps={fps}
@@ -110,7 +135,7 @@ export default function MonitorPage() {
                 {ptzOpen && (
                   <PTZModal
                     cameraId={selectedCam}
-                    cameraName={selectedCamera.name}
+                    cameraName={selectedCamera?.name ?? ""}
                     onClose={() => setPtzOpen(false)}
                   />
                 )}
@@ -122,7 +147,7 @@ export default function MonitorPage() {
                       <StreamView
                         cameraId={cam.id}
                         cameraName={cam.name}
-                        active={cam.active}
+                        active={cam.enabled}
                         mode="thumb"
                         onClick={() => setSelectedCam(cam.id)}
                       />
@@ -132,15 +157,15 @@ export default function MonitorPage() {
               )}
             </div>
           ) : (
-            <div className={`monitor-page__grid monitor-page__grid--${Math.min(CAMERAS.length, 4)}`}>
-              {Array.from({ length: Math.max(CAMERAS.length, 4) }).map((_, i) => {
-                const cam = CAMERAS[i];
+            <div className={`monitor-page__grid monitor-page__grid--${Math.min(cameras.length, 4)}`}>
+              {Array.from({ length: Math.max(cameras.length, 4) }).map((_, i) => {
+                const cam = cameras[i];
                 return cam ? (
                   <StreamView
                     key={cam.id}
                     cameraId={cam.id}
                     cameraName={cam.name}
-                    active={cam.active}
+                    active={cam.enabled}
                     mode="thumb"
                     onClick={() => {
                       setSelectedCam(cam.id);
